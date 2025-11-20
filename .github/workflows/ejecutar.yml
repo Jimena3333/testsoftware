@@ -1,1 +1,44 @@
+# Nombre del workflow que aparecerá en la pestaña "Actions" de GitHub
+name: CI Pipeline
 
+# Define los eventos que dispararán la ejecución de este workflow
+on:
+  # Se ejecuta en cada push a la rama "main"
+  push:
+    branches: [ "main" ]
+  # Se ejecuta en cada pull request dirigido a la rama "main"
+  pull_request:
+    branches: [ "main" ]
+
+# Define los trabajos (jobs) que se ejecutarán. Pueden correr en paralelo.
+jobs:
+  # Un trabajo llamado "build-and-test"
+  build-and-test:
+    # La máquina virtual donde se ejecutará el trabajo. 'ubuntu-latest' es una opción común y versátil.
+    runs-on: ubuntu-latest
+
+    # Los pasos que se ejecutarán secuencialmente dentro de este trabajo
+    steps:
+      # 1. Clona tu repositorio en la máquina virtual
+      # La acción 'actions/checkout' permite que tu workflow acceda al código
+      - name: Clonar el repositorio
+        uses: actions/checkout@v4
+
+      # 2. Configura el entorno de Node.js
+      # Este paso es específico para proyectos de Node.js.
+      # Para otros lenguajes (Python, Java, etc.), usarías una acción diferente.
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x' # Puedes especificar la versión de Node.js que necesitas
+          cache: 'npm' # Habilita el caché para las dependencias de npm para acelerar futuras ejecuciones
+
+      # 3. Instala las dependencias del proyecto
+      # Ejecuta el comando 'npm install' para descargar los paquetes necesarios
+      - name: Instalar dependencias
+        run: npm install
+
+      # 4. Ejecuta las pruebas
+      # Este comando puede variar según tu proyecto (ej. 'npm run test', 'npm run lint', etc.)
+      - name: Ejecutar pruebas
+        run: npm test
